@@ -5,10 +5,12 @@
 #include "webservices/AuthService.h"
 #include "sake/sake.h"
 extern char sakeiSoapUrl[];
-static int done;
+static int done, reject;
 static void login_cb(GHTTPResult http, WSLoginResponse *r, void *u) {
-  printf("auth %d %d\n", http, r->mLoginResult);
+  printf("auth %d %d %d\n", http, r->mLoginResult, r->mResponseCode);
   done = http == GHTTPSuccess && r->mLoginResult == WSLogin_Success ? 1 : -1;
+  if (reject)
+    done = http == GHTTPSuccess && r->mLoginResult == WSLogin_ServerError && r->mResponseCode == 3 ? 1 : -1;
   fflush(stdout); _Exit(done == 1 ? 0 : 1);
 }
 static void records_cb(SAKE s, SAKERequest r, SAKERequestResult result, void *a,
@@ -49,10 +51,11 @@ int main(int argc, char **argv) {
   SAKE s = NULL;
   SAKEGetMyRecordsInput input = {0};
   char *fields[] = {"recordid", "ownerid"};
-  if (!strcmp(argv[1], "auth")) {
+  reject = !strcmp(argv[1], "wrong-password");
+  if (reject || !strcmp(argv[1], "auth")) {
     strcpy(wsAuthServiceURL,
            "http://127.0.0.1:18080/AuthService/AuthService.asmx");
-    if (wsLoginProfile(1, 0, 0, "sdkuser", "probe@example.com", "test12", "",
+    if (wsLoginProfile(1, 0, 0, "sdkuser", "probe@example.com", reject ? "negative" : "test1234", "",
                        login_cb, NULL))
       return 3;
   } else {

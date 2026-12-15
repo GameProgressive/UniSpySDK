@@ -37,12 +37,12 @@ int main(int argc, char **argv) {
       return 2;
     if (!strcmp(argv[1], "account")) {
       strcpy(GPConnectionManagerHostname, "127.0.0.1");
-      gpNewUser(&c, "sdkuser", "sdkuser", "probe@example.com", "test12", NULL,
+      gpNewUser(&c, "sdkuser", "sdkuser", "probe@example.com", "test1234", NULL,
                 GP_BLOCKING, account_cb, NULL);
       if (!done)
         return 4;
       done = 0;
-      gpConnect(&c, "sdkuser", "probe@example.com", "test12", GP_FIREWALL,
+      gpConnect(&c, "sdkuser", "probe@example.com", "test1234", GP_FIREWALL,
                 GP_BLOCKING, account_cb, NULL);
       gpDestroy(&c);
       return !done;

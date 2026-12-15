@@ -22,13 +22,15 @@ run live chat
 run web peer
 run web sake
 run multi browser
-timeout 21 ./pair gmtest 0 socket &
-first=$!
-run pair gmtest 1 socket
-if ! wait "$first"; then
-    echo 'FAIL pair 0'
-    fail=1
-fi
-# Known failure: LoginProfile does not include the backend-required cdkey.
+for mode in "" socket; do
+    timeout 21 ./pair gmtest 0 $mode &
+    first=$!
+    run pair gmtest 1 $mode
+    if ! wait "$first"; then
+        echo "FAIL pair 0 $mode"
+        fail=1
+    fi
+done
 run web auth
+run web wrong-password
 exit "$fail"

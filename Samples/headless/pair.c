@@ -4,9 +4,6 @@
 #include "natneg/natneg.h"
 #include <unistd.h>
 
-// Keep discovery inside loopback. The SDK explicitly skips 127.0.0.1.
-HOSTENT *__wrap_getlocalhost(void) { return gethostbyname("127.0.0.2"); }
-
 extern unsigned int matchup1ip, matchup2ip, matchup3ip;
 static int acknowledged;
 
@@ -38,6 +35,7 @@ int main(int argc, char **argv) {
   if (strcmp(argv[1], "gmtest"))
     return 0;
   matchup1ip = matchup2ip = matchup3ip = inet_addr("127.0.0.1");
+  int cookie = argc == 4 ? 666 : 667;
   int index = argc >= 3 && !strcmp(argv[2], "1");
   SOCKET sock = INVALID_SOCKET;
   if (argc == 4) {
@@ -47,8 +45,8 @@ int main(int argc, char **argv) {
   }
   NegotiateError error =
       sock == INVALID_SOCKET
-          ? NNBeginNegotiation(666, index, progress, complete, NULL)
-          : NNBeginNegotiationWithSocket(sock, 666, index, progress, complete,
+          ? NNBeginNegotiation(cookie, index, progress, complete, NULL)
+          : NNBeginNegotiationWithSocket(sock, cookie, index, progress, complete,
                                          NULL);
   if (error != ne_noerror)
     return 4;
@@ -66,7 +64,7 @@ int main(int argc, char **argv) {
   }
   if (sock != INVALID_SOCKET)
     closesocket(sock);
-  NNCancel(666);
+  NNCancel(cookie);
   NNFreeNegotiateList();
   return acknowledged == 2 ? 0 : 5;
 }
