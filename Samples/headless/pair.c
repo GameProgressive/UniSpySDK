@@ -56,7 +56,9 @@ static void complete(NegotiateResult result, SOCKET sock, SOCKADDR_IN *addr,
 int main(int argc, char **argv) {
   if ((argc < 2 || argc > 4) || strlen(argv[1]) > 58)
     return 2;
-  strcpy(GSIACHostname, "127.0.0.1");
+  int index = argc >= 3 && !strcmp(argv[2], "1");
+  const char *adapter = index ? "127.0.0.3" : "127.0.0.2";
+  strcpy(GSIACHostname, getenv("UNISPY_RELAY_QR") ? adapter : "127.0.0.1");
   GSIStartAvailableCheck(argv[1]);
   // Stop before the SDK's timeout fallback can report a false success.
   gsi_time start = current_time();
@@ -70,11 +72,9 @@ int main(int argc, char **argv) {
   if (strcmp(argv[1], "gmtest"))
     return 0;
   const char *relay = getenv("UNISPY_RELAY_PAIR");
-  unsigned int host = inet_addr(relay ? (argc >= 3 && !strcmp(argv[2], "1")
-                                ? "127.0.0.3" : "127.0.0.2") : "127.0.0.1");
+  unsigned int host = inet_addr(relay ? adapter : "127.0.0.1");
   matchup1ip = matchup2ip = matchup3ip = host;
   int cookie = argc == 4 ? 666 : 667;
-  int index = argc >= 3 && !strcmp(argv[2], "1");
   SOCKET sock = INVALID_SOCKET;
   if (argc == 4) {
     sock = socket(AF_INET, SOCK_DGRAM, IPPROTO_UDP);
